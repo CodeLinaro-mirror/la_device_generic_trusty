@@ -25,7 +25,11 @@ $(call inherit-product, packages/modules/Virtualization/apex/product_packages.mk
 
 PRODUCT_SOONG_NAMESPACES += device/generic/goldfish
 
+# select minimal set of services from build/make/target/product/base_system.mk
 PRODUCT_PACKAGES += \
+    aconfigd-system \
+    adbd_system_api \
+    aflags \
     com.android.adbd \
     com.android.virt \
     adbd_system_api \
@@ -72,6 +76,7 @@ PRODUCT_PACKAGES += \
     vdc \
     vndservicemanager \
     vold \
+    sanitizer.libraries.txt \
 
 # VINTF stuff for system and vendor (no product / odm / system_ext / etc.)
 PRODUCT_PACKAGES += \
@@ -79,6 +84,15 @@ PRODUCT_PACKAGES += \
     system_manifest.xml \
     vendor_compatibility_matrix.xml \
     vendor_manifest.xml \
+
+PRODUCT_USE_DYNAMIC_PARTITIONS := true
+TARGET_COPY_OUT_SYSTEM_EXT := system/system_ext
+BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE :=
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += device/generic/trusty/sepolicy/system_ext/private
+
+# Creates metadata partition mount point under root for
+# the devices with metadata partition
+BOARD_USES_METADATA_PARTITION := true
 
 # Devices that inherit from build/make/target/product/base.mk always have
 # /system/system_ext/etc/vintf/manifest.xml generated. And build-time VINTF
@@ -112,6 +126,8 @@ PRODUCT_PACKAGES += init.usb.rc init.usb.configfs.rc
 
 PRODUCT_FULL_TREBLE_OVERRIDE := true
 
+PRODUCT_AVF_MICRODROID_GUEST_GKI_VERSION := android16_612
+
 PRODUCT_COPY_FILES += \
     device/generic/trusty/fstab.trusty:$(TARGET_COPY_OUT_RAMDISK)/fstab.qemu_trusty \
     device/generic/trusty/fstab.trusty:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.qemu_trusty \
@@ -123,7 +139,25 @@ PRODUCT_COPY_FILES += \
     device/generic/goldfish/data/etc/config.ini:config.ini \
     device/generic/trusty/advancedFeatures.ini:advancedFeatures.ini \
 
+# Set Vendor SPL to match platform
+# needed for properly provisioning keymint (HAL info)
+VENDOR_SECURITY_PATCH = $(PLATFORM_SECURITY_PATCH)
+
 # for Trusty
+KEYMINT_HAL_VENDOR_APEX_SELECT ?= true
+ifeq ($(RELEASE_AVF_ENABLE_EARLY_VM),true)
+  # TODO(b/390206831): update to secure mode once Trusted HAL on virtio-msg can be enabled
+  # in nonsecure mode, the Trusty System VMs (e.g. Keymint) is standalone and
+  # uses local Trusted HAL services (HWCrypto/SecureStorage).
+  # in secure mode, the Trusty System VMs access the remote Trusted HAL services,
+  # and integrate AuthMgrFE.
+  # the TRUSTY_SYSTEM_VM make variable is used by the Trusty makefile to customise
+  # the content of the VM according to the desired secure/nonsecure mode.
+  TRUSTY_SYSTEM_VM ?= nonsecure
+
+endif
+
+$(call inherit-product, device/generic/trusty/apex/com.android.hardware.keymint/trusty-apex.mk)
 $(call inherit-product, system/core/trusty/trusty-base.mk)
 $(call inherit-product, system/core/trusty/trusty-storage.mk)
 $(call inherit-product, system/core/trusty/trusty-test.mk)
@@ -144,4 +178,5 @@ PRODUCT_PACKAGES += \
     VtsHalRemotelyProvisionedComponentTargetTest \
 
 PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
-    ro.adb.secure=0
+    ro.adb.secure=0 \
+    ro.boot.vendor.apex.com.android.hardware.keymint=com.android.hardware.keymint.trusty_tee.cpp \
