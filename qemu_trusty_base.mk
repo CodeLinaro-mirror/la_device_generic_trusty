@@ -23,7 +23,9 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/updatable_apex.mk)
 
 $(call inherit-product, packages/modules/Virtualization/apex/product_packages.mk)
 
-PRODUCT_SOONG_NAMESPACES += device/generic/goldfish
+PRODUCT_SOONG_NAMESPACES += \
+	device/generic/goldfish \
+	device/generic/trusty \
 
 # select minimal set of services from build/make/target/product/base_system.mk
 PRODUCT_PACKAGES += \
@@ -37,6 +39,8 @@ PRODUCT_PACKAGES += \
     android.hidl.allocator@1.0-service \
     android.system.suspend-service \
     apexd \
+    atrace \
+    awk \
     cgroups.json \
     com.android.art \
     com.android.i18n \
@@ -64,15 +68,21 @@ PRODUCT_PACKAGES += \
     logwrapper \
     mediaserver \
     mdnsd \
+    microdroid_vendor_trusty \
     odsign \
+    perfetto \
+    perfetto-extras \
     reboot \
     securedpud \
     servicemanager \
     sh \
     su \
+    strace \
     system-build.prop \
     toolbox \
     toybox \
+    traced \
+    traced_probes \
     vdc \
     vndservicemanager \
     vold \
@@ -127,6 +137,7 @@ PRODUCT_PACKAGES += init.usb.rc init.usb.configfs.rc
 PRODUCT_FULL_TREBLE_OVERRIDE := true
 
 PRODUCT_AVF_MICRODROID_GUEST_GKI_VERSION := android16_612
+MICRODROID_VENDOR_IMAGE_MODULE := microdroid_vendor_trusty
 
 PRODUCT_COPY_FILES += \
     device/generic/trusty/fstab.trusty:$(TARGET_COPY_OUT_RAMDISK)/fstab.qemu_trusty \
@@ -145,22 +156,21 @@ VENDOR_SECURITY_PATCH = $(PLATFORM_SECURITY_PATCH)
 
 # for Trusty
 KEYMINT_HAL_VENDOR_APEX_SELECT ?= true
-ifeq ($(RELEASE_AVF_ENABLE_EARLY_VM),true)
-  # TODO(b/390206831): update to secure mode once Trusted HAL on virtio-msg can be enabled
-  # in nonsecure mode, the Trusty System VMs (e.g. Keymint) is standalone and
-  # uses local Trusted HAL services (HWCrypto/SecureStorage).
-  # in secure mode, the Trusty System VMs access the remote Trusted HAL services,
-  # and integrate AuthMgrFE.
-  # the TRUSTY_SYSTEM_VM make variable is used by the Trusty makefile to customise
-  # the content of the VM according to the desired secure/nonsecure mode.
-  TRUSTY_SYSTEM_VM ?= nonsecure
-
+TRUSTY_KEYMINT_IMPL ?= rust
+# TODO(b/390206831): remove placeholder_trusted_hal when VM2TZ is supported
+TRUSTY_SYSTEM_VM ?= enabled_with_placeholder_trusted_hal
+ifeq ($(TRUSTY_SYSTEM_VM), enabled_with_placeholder_trusted_hal)
+    $(call soong_config_set_bool, trusty_system_vm, placeholder_trusted_hal, true)
 endif
+$(call soong_config_set_bool, trusty_system_vm, enabled, true)
+$(call soong_config_set, trusty_system_vm, buildtype, $(TARGET_BUILD_VARIANT))
+$(call inherit-product, packages/modules/Virtualization/guest/trusty/security_vm/security_vm.mk)
 
 $(call inherit-product, device/generic/trusty/apex/com.android.hardware.keymint/trusty-apex.mk)
 $(call inherit-product, system/core/trusty/trusty-base.mk)
 $(call inherit-product, system/core/trusty/trusty-storage.mk)
 $(call inherit-product, system/core/trusty/trusty-test.mk)
+$(call inherit-product-if-exists, trusty/vendor/google/proprietary/device/device.mk)
 
 # Test Utilities
 PRODUCT_PACKAGES += \
@@ -179,4 +189,4 @@ PRODUCT_PACKAGES += \
 
 PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
     ro.adb.secure=0 \
-    ro.boot.vendor.apex.com.android.hardware.keymint=com.android.hardware.keymint.trusty_tee.cpp \
+    ro.boot.vendor.apex.com.android.hardware.keymint=com.android.hardware.keymint.trusty_tee \
