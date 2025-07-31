@@ -45,6 +45,7 @@ java_genrule_host {
         "adb",
         "assemble_cvd",
         "dtc",
+        "depmod",
         "e2fsdroid",
         "make_f2fs",
         "mke2fs",
@@ -58,7 +59,7 @@ java_genrule_host {
     ],
     cmd: "mkdir -p $(genDir)/trusty-host_package/bin && " +
         "cp -f -t $(genDir)/trusty-host_package/bin " +
-        "$(location adb) $(location assemble_cvd) $(location dtc) " +
+        "$(location adb) $(location assemble_cvd) $(location depmod) $(location dtc) " +
         "$(location e2fsdroid) $(location make_f2fs) $(location mke2fs) " +
         "$(location rpmb_dev) $(location sload_f2fs) " +
         "$(location toybox) $(location trusty_qemu_system_aarch64) && " +
