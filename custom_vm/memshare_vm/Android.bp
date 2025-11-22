@@ -181,3 +181,22 @@ prebuilt_etc {
     relative_install_path: "vm/trusty_vm",
     filename: "memshare_vm_instance_id",
 }
+
+prebuilt_etc {
+    name: "com.google.trusty.memshare_vm.rc",
+    src: "com.google.trusty.memshare_vm.rc",
+    vendor: true,
+}
+
+apex {
+    name: "com.google.trusty.memshare_vm",
+    manifest: "apex_manifest.json",
+    file_contexts: "file_contexts",
+    key: "com.google.trusty-qemu.apex.key",
+    certificate: ":com.google.trusty-qemu.apex.certificate",
+    prebuilts: [
+        "com.google.trusty.memshare_vm.rc",
+    ],
+    vendor: true,
+    updatable: false,
+}

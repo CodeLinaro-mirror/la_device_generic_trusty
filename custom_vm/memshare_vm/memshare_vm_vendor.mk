@@ -27,5 +27,10 @@ TRUSTY_MEMSHARE_VM_PRODUCT_PACKAGES ?= \
 	trusty_memshare_vm_rpc_services.json.vendor \
 	memshare_app.vendor \
 	android.hardware.virtualization.capabilities.capabilities_service-memshare_vm \
+	com.google.trusty.memshare_vm \
 
 PRODUCT_PACKAGES += $(TRUSTY_MEMSHARE_VM_PRODUCT_PACKAGES)
+
+# By default, do not load any apex. In this case the memshare VM will not run
+PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
+    ro.boot.vendor.apex.com.google.trusty.memshare_vm=none
