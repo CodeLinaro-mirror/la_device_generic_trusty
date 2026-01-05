@@ -185,18 +185,15 @@ PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
 
 endif
 
+TRUSTY_SYSTEM_VM_INCLUDE_MEMSHARE_EXAMPLE ?= false
+
 KEYMINT_HAL_VENDOR_APEX_SELECT ?= true
 TRUSTY_KEYMINT_IMPL ?= rust
-# TODO(b/390206831): remove placeholder_trusted_hal when VM2TZ is supported
-TRUSTY_SYSTEM_VM ?= enabled_with_placeholder_trusted_hal
+TRUSTY_SYSTEM_VM ?= enabled
 ifeq ($(TRUSTY_SYSTEM_VM), enabled_with_placeholder_trusted_hal)
     $(call soong_config_set_bool, trusty_system_vm, placeholder_trusted_hal, true)
 endif
 
-# TODO(b/453414712): remove when DT-based RoT is supported for the System VM
-ifeq ($(findstring enabled, $(TRUSTY_SYSTEM_VM)),enabled)
-    $(call soong_config_set_bool, trusty_system_vm, keymint_rot_nonsecure, true)
-endif
 $(call soong_config_set_bool, trusty_system_vm, enabled, true)
 $(call soong_config_set, trusty_system_vm, buildtype, $(TARGET_BUILD_VARIANT))
 $(call soong_config_set_bool, trusty_tee, enabled, true)
@@ -213,6 +210,10 @@ $(call inherit-product, system/core/trusty/trusty-base.mk)
 $(call inherit-product, system/core/trusty/trusty-storage.mk)
 $(call inherit-product, system/core/trusty/trusty-test.mk)
 $(call inherit-product-if-exists, trusty/vendor/google/proprietary/device/device.mk)
+
+ifeq ($(TRUSTY_SYSTEM_VM_INCLUDE_MEMSHARE_EXAMPLE),true)
+    $(call inherit-product, device/generic/trusty/custom_vm/memshare_vm/memshare_vm_system.mk)
+endif
 
 # Test Utilities
 PRODUCT_PACKAGES += \
