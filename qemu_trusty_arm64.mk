@@ -26,3 +26,8 @@ PRODUCT_DEVICE := trusty
 PRODUCT_BRAND := Android
 PRODUCT_MODEL := qemu-trusty-arm64
 
+PRODUCT_COPY_FILES += \
+    device/generic/trusty/fstab.trusty:$(TARGET_COPY_OUT_RAMDISK)/fstab.qemu_trusty \
+    device/generic/trusty/fstab.trusty:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.qemu_trusty \
+    device/generic/trusty/init.qemu_trusty.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.qemu_trusty.rc \
+
