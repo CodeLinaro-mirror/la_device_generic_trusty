@@ -14,6 +14,10 @@
 #
 
 PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/qemu_trusty_arm64.mk
+    $(LOCAL_DIR)/qemu_trusty_arm64.mk \
+    $(LOCAL_DIR)/trusty_extended/qemu_trusty_extended_arm64.mk \
 
-COMMON_LUNCH_CHOICES := qemu_trusty_arm64-trunk_staging-userdebug
+COMMON_LUNCH_CHOICES := \
+    qemu_trusty_arm64-trunk_staging-userdebug \
+    qemu_trusty_extended_arm64-trunk_staging-userdebug \
+

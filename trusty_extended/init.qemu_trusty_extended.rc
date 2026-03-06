@@ -1,0 +1,4 @@
+import vendor/etc/init/hw/init.qemu_trusty_base.rc
+
+on fs
+    mount_all /vendor/etc/fstab.qemu_trusty_extended
