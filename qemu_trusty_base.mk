@@ -205,6 +205,10 @@ endif
 
 TRUSTY_SYSTEM_VM_INCLUDE_MEMSHARE_EXAMPLE ?= true
 
+ifeq ($(ENABLE_WV_VM_DECRYPTION), false)
+    $(call soong_config_set_bool, trusty_system_vm, enable_wv_vm_decryption, false)
+endif
+
 KEYMINT_HAL_VENDOR_APEX_SELECT ?= true
 TRUSTY_KEYMINT_IMPL ?= rust
 TRUSTY_SYSTEM_VM ?= enabled
