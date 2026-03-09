@@ -51,6 +51,7 @@ PRODUCT_PACKAGES += \
     com.android.os.statsd \
     com.android.runtime \
     com.android.sdkext \
+    com.android.tethering \
     dhcpclient \
     etc_hosts \
     gatekeeperd \
@@ -199,7 +200,7 @@ ifeq ($(TRUSTY_SYSTEM_VM), enabled_with_placeholder_trusted_hal)
 endif
 
 $(call soong_config_set_bool, trusty_system_vm, enabled, true)
-$(call soong_config_set, trusty_system_vm, buildtype, $(TARGET_BUILD_VARIANT))
+$(call soong_config_set, trusty_system_vm, buildtype, user)
 $(call soong_config_set_bool, trusty_tee, enabled, true)
 
 # keymint_reprovisioning_via_hal shall only be enabled on test devices
@@ -217,8 +218,12 @@ $(call inherit-product, system/core/trusty/trusty-storage.mk)
 $(call inherit-product, system/core/trusty/trusty-test.mk)
 $(call inherit-product-if-exists, trusty/vendor/google/proprietary/device/device.mk)
 
+
+# Trusty vendor VMs
+$(call soong_config_set_bool, trusty_vendor_vm, enabled, true)
+$(call soong_config_set, trusty_vendor_vm, buildtype, $(TARGET_BUILD_VARIANT))
 ifeq ($(TRUSTY_SYSTEM_VM_INCLUDE_MEMSHARE_EXAMPLE),true)
-    $(call inherit-product, device/generic/trusty/custom_vm/memshare_vm/memshare_vm_system.mk)
+    $(call inherit-product, device/generic/trusty/custom_vm/memshare_vm/memshare_vm_vendor.mk)
 endif
 
 # Test Utilities
@@ -237,7 +242,11 @@ PRODUCT_PACKAGES += \
     VtsHalRemotelyProvisionedComponentTargetTest \
 
 PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
+    hypervisor.memory_share.supported=1 \
     ro.adb.secure=0 \
     ro.boot.vendor.apex.com.android.hardware.keymint=com.android.hardware.keymint.trusty_tee \
     ro.boot.vendor.apex.com.android.hardware.security.see.hwcrypto=com.android.hardware.security.see.hwcrypto.trusty_tee.without_shared_secret \
     ro.boot.vendor.apex.com.android.hardware.gatekeeper=com.android.hardware.gatekeeper.trusty_tee \
+
+PRODUCT_COPY_FILES += \
+    system/core/rootdir/ramdisk_node_list:$(TARGET_COPY_OUT_RAMDISK)/ramdisk_node_list
