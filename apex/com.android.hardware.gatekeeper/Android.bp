@@ -30,6 +30,8 @@ apex_defaults {
 apex {
     name: "com.android.hardware.gatekeeper.trusty_tee",
     defaults: ["com.android.hardware.gatekeeper.trusty.apex_defaults"],
+    binaries: ["android.hardware.gatekeeper-service.trusty_tee"],
+    init_rc: ["android.hardware.gatekeeper-service.trusty_tee.rc"],
     prebuilts: ["android.hardware.gatekeeper-service.trusty_tee.xml"],
 }
 
