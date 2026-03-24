@@ -26,5 +26,6 @@ TRUSTY_MEMSHARE_VM_PRODUCT_PACKAGES ?= \
 	trusty_memshare_vm_instance_id.vendor \
 	trusty_memshare_vm_rpc_services.json.vendor \
 	memshare_app.vendor \
+	android.hardware.virtualization.capabilities.capabilities_service-memshare_vm \
 
 PRODUCT_PACKAGES += $(TRUSTY_MEMSHARE_VM_PRODUCT_PACKAGES)
