@@ -15,7 +15,8 @@
 //use rustutils::android::system_properties;
 use anyhow::{bail, ensure, Context, Result};
 use avf_bindgen::{
-    AVirtualMachine, AVirtualMachineMemoryMappingAttributes, AVirtualMachineRawConfig_create,
+    AVirtualMachine, AVirtualMachineMemoryMappingAttributes,
+    AVirtualMachineRawConfig_addTeeService, AVirtualMachineRawConfig_create,
     AVirtualMachineRawConfig_setInstanceId, AVirtualMachineRawConfig_setKernel,
     AVirtualMachineRawConfig_setMemoryMiB, AVirtualMachineRawConfig_setName,
     AVirtualMachineRawConfig_setProtectedVm, AVirtualMachine_addAccessor,
@@ -114,6 +115,9 @@ pub struct Args {
     /// Path to a file containing the VM instance ID.
     #[arg(long, value_name = "FILE")]
     vm_instance_id: Option<PathBuf>,
+    /// TEE services that the VM can access.
+    #[arg(long, value_name = "TEE_SERVICE")]
+    tee_services: Vec<String>,
 }
 
 fn main() -> Result<()> {
@@ -169,6 +173,19 @@ fn main() -> Result<()> {
         AVirtualMachineRawConfig_setProtectedVm(config, protected_vm);
         AVirtualMachineRawConfig_setMemoryMiB(config, args.memory_size_mib);
         AVirtualMachineRawConfig_setInstanceId(config, instance_id.as_ptr(), instance_id.len());
+        for tee_service in args.tee_services {
+            if !tee_service.starts_with("vendor") {
+                log::error!("Only vendor TEE services are allowed, skipping: {}", tee_service);
+                continue;
+            }
+            log::info!("Adding TEE service: {}", tee_service);
+            let tee_service_cstr = CString::new(tee_service)
+                .context("CString::new failed: TEE service name contained internal null byte")?;
+            // SAFETY: `tee_service_cstr` is valid at this point.
+            // `AVirtualMachineRawConfig_addTeeService` only needs `tee_service_cstr` to be valid
+            // during the call lifetime because it creates a copy of it
+            AVirtualMachineRawConfig_addTeeService(config, tee_service_cstr.as_ptr());
+        }
     }
     let mut vm = std::ptr::null_mut();
     let mut service = std::ptr::null_mut();
