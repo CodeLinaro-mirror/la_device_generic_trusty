@@ -202,9 +202,6 @@ endif
 $(call soong_config_set_bool, trusty_system_vm, enabled, true)
 $(call soong_config_set, trusty_system_vm, buildtype, $(TARGET_BUILD_VARIANT))
 
-# TODO(b/487994455): remove `decouple_init_rc_from_keymint_hal` flag
-# once the AL config can be decoupled from trusty security VM config.
-$(call soong_config_set_bool, trusty_system_vm, decouple_init_rc_from_keymint_hal, true)
 $(call soong_config_set_bool, trusty_tee, enabled, true)
 
 # keymint_reprovisioning_via_hal shall only be enabled on test devices
@@ -249,8 +246,17 @@ PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
     hypervisor.memory_share.supported=1 \
     ro.adb.secure=0 \
     ro.boot.vendor.apex.com.android.hardware.keymint=com.android.hardware.keymint.trusty_tee \
-    ro.boot.vendor.apex.com.android.hardware.security.see.hwcrypto=com.android.hardware.security.see.hwcrypto.trusty_tee.without_shared_secret \
     ro.boot.vendor.apex.com.android.hardware.gatekeeper=com.android.hardware.gatekeeper.trusty_tee \
+
+ifeq ($(TRUSTY_SYSTEM_VM), enabled_with_placeholder_trusted_hal)
+PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
+    ro.boot.vendor.apex.com.android.hardware.security.see.hwcrypto=android.hardware.security.sharedsecret.security_vm_with_placeholder_thal
+
+else
+PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
+    ro.boot.vendor.apex.com.android.hardware.security.see.hwcrypto=com.android.hardware.security.see.hwcrypto.trusty_tee.without_shared_secret \
+
+endif
 
 PRODUCT_COPY_FILES += \
     system/core/rootdir/ramdisk_node_list:$(TARGET_COPY_OUT_RAMDISK)/ramdisk_node_list
