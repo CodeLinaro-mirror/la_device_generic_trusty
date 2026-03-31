@@ -1,2 +1,4 @@
 (/.*)?                                                      u:object_r:vendor_file:s0
 /etc(/.*)?                                                  u:object_r:vendor_configs_file:s0
+/bin/hw/android\.hardware\.security\.keymint-service\.trusty_tee\.cpp           u:object_r:hal_keymint_default_exec:s0
+/bin/hw/android\.hardware\.security\.keymint-service\.trusty_tee\.nonsecure     u:object_r:hal_keymint_default_exec:s0
