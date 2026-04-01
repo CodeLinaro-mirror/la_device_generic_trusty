@@ -14,6 +14,9 @@ cc_genrule {
                 ":pvmfw_bin",
                 ":test_avf_bcc_dat",
                 ":test_ref_dt",
+                // For dtbo and debug policy
+                ":empty_file",
+                ":test_memshare_rmem_bin",
             ],
             enabled: true,
         },
@@ -21,7 +24,9 @@ cc_genrule {
     out: [
         "pvmfw_test_img.img",
     ],
-    cmd: "FILES=($(in)) && $(location pvmfw-tool) $(out) $${FILES[0]} $${FILES[1]} $${FILES[2]}",
+    // Call pvmfw_bin with a dice chain, reference DT, and reserved memory config. DTBO and debug policy (FILES[3])
+    // are empty files.
+    cmd: "FILES=($(in)) && $(location pvmfw-tool) $(out) $${FILES[0]} $${FILES[1]} $${FILES[2]} $${FILES[3]} $${FILES[3]} $${FILES[4]}",
 }
 
 prebuilt_etc {
