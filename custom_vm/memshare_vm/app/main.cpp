@@ -46,7 +46,7 @@ static std::weak_ptr<AccessorProvider> mAccessor;
 static android::sp<ICommandProcessor> mAccessorCmdProcessor;
 
 const char* shared_buffer_heap_device_name = "/dev/dma_heap/system";
-const char* secure_buffer_heap_device_name = "/dev/dma_heap/example_heap";
+const char* secure_buffer_heap_device_name = "/dev/dma_heap/pkvm_dma_buf_heap";
 
 #define BUFFER_SIZE 1024 * 1024
 
