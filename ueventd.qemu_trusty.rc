@@ -8,3 +8,4 @@ subsystem virtio-ports
 /dev/vport/*              0660   system     system
 /dev/trusty-ipc-dev0      0660   system     drmrpc
 /dev/trusty-log0          0660   system     system
+/dev/pkvm_dma_buf_heap    0660   system     system

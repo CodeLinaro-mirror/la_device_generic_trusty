@@ -11,3 +11,5 @@ allow app_test_memshare_vendor trusty_memshare_service:service_manager { find ad
 allow app_test_memshare_vendor trusty_mem_share_service:service_manager find;
 
 allow app_test_memshare_vendor kmsg_debug_device:chr_file rw_file_perms;
+
+allow app_test_memshare_vendor vendor_memshare_tee_service:tee_service use;
