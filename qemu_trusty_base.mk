@@ -214,6 +214,7 @@ ifeq ($(TRUSTY_SYSTEM_VM), enabled_with_placeholder_trusted_hal)
 endif
 
 $(call soong_config_set_bool, trusty_system_vm, enabled, true)
+$(call soong_config_set_bool, trusty_system_vm, keymint_with_trusted_hal, true)
 $(call soong_config_set, trusty_system_vm, buildtype, $(TARGET_BUILD_VARIANT))
 
 $(call soong_config_set_bool, trusty_tee, enabled, true)
