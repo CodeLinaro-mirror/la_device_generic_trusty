@@ -27,12 +27,20 @@ apex_defaults {
     file_contexts: "file_contexts",
 }
 
+prebuilt_etc {
+    name: "android.hardware.gatekeeper-service.trusty_tee.rc",
+    src: "android.hardware.gatekeeper-service.trusty_tee.rc",
+    installable: false,
+}
+
 apex {
     name: "com.android.hardware.gatekeeper.trusty_tee",
     defaults: ["com.android.hardware.gatekeeper.trusty.apex_defaults"],
     binaries: ["android.hardware.gatekeeper-service.trusty_tee"],
-    init_rc: ["android.hardware.gatekeeper-service.trusty_tee.rc"],
-    prebuilts: ["android.hardware.gatekeeper-service.trusty_tee.xml"],
+    prebuilts: [
+        "android.hardware.gatekeeper-service.trusty_tee.rc",
+        "android.hardware.gatekeeper-service.trusty_tee.xml",
+    ],
 }
 
 apex {
