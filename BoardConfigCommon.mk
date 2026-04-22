@@ -92,6 +92,10 @@ RAMDISK_TRUSTY_MODULES := \
     trusty-test.ko \
     trusty-virtio.ko \
 
+# GKI >=6.18 will have a required pkvm-dma-buf-heap.ko
+RAMDISK_TRUSTY_MODULES += \
+    $(notdir $(wildcard $(TRUSTY_MODULES_PATH)/pkvm-dma-buf-heap.ko)) \
+
 # Trusty modules should come after virtual device modules to preserve virtio
 # device numbering and /dev devices names, which we rely on for the rpmb and
 # test-runner virtio console ports.
