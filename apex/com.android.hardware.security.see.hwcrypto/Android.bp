@@ -27,13 +27,31 @@ apex_defaults {
     file_contexts: "file_contexts",
 }
 
+prebuilt_etc {
+    name: "com.android.hardware.security.see.hwcrypto.shared_secret.rc",
+    src: "com.android.hardware.security.see.hwcrypto.shared_secret.rc",
+    installable: false,
+}
+
+prebuilt_etc {
+    name: "com.android.hardware.security.see.hwcrypto.without_shared_secret.rc",
+    src: "com.android.hardware.security.see.hwcrypto.without_shared_secret.rc",
+    installable: false,
+}
+
+prebuilt_etc {
+    name: "android.hardware.security.sharedsecret.security_vm_with_placeholder_thal.rc",
+    src: "android.hardware.security.sharedsecret.security_vm_with_placeholder_thal.rc",
+    installable: false,
+}
+
 // The following apex is used when keymint runs in the TEE. In this case
 // HwCrypto HAL do not register an ISharedSecret service, because keymint is in
 // charge of doing it.
 apex {
     name: "com.android.hardware.security.see.hwcrypto.trusty_tee.without_shared_secret",
     defaults: ["com.android.hardware.security.see.hwcrypto.apex_defaults"],
-    init_rc: ["com.android.hardware.security.see.hwcrypto.without_shared_secret.rc"],
+    prebuilts: ["com.android.hardware.security.see.hwcrypto.without_shared_secret.rc"],
 }
 
 // The following apex is used when keymint runs as part of the security VM. In
@@ -41,8 +59,8 @@ apex {
 apex {
     name: "com.android.hardware.security.see.hwcrypto.trusty_tee.shared_secret",
     defaults: ["com.android.hardware.security.see.hwcrypto.apex_defaults"],
-    init_rc: ["com.android.hardware.security.see.hwcrypto.shared_secret.rc"],
     prebuilts: [
+        "com.android.hardware.security.see.hwcrypto.shared_secret.rc",
         // vintf fragments
         "android.hardware.security.see.hwcrypto.sharedsecret-service.trusty.xml",
     ],
@@ -51,8 +69,8 @@ apex {
 apex {
     name: "android.hardware.security.sharedsecret.security_vm_with_placeholder_thal",
     defaults: ["com.android.hardware.security.see.hwcrypto.apex_defaults"],
-    init_rc: ["android.hardware.security.sharedsecret.security_vm_with_placeholder_thal.rc"],
     prebuilts: [
+        "android.hardware.security.sharedsecret.security_vm_with_placeholder_thal.rc",
         // vintf fragments
         "android.hardware.security.hwcrypto.sharedsecret-service.trusty_system_vm_placeholders.xml",
     ],
