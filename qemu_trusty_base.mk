@@ -159,7 +159,7 @@ MICRODROID_VENDOR_IMAGE_MODULE := microdroid_vendor_trusty
 PRODUCT_COPY_FILES += \
     device/generic/trusty/fstab.trusty:$(TARGET_COPY_OUT_RAMDISK)/fstab.qemu_trusty \
     device/generic/trusty/fstab.trusty:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.qemu_trusty \
-    device/generic/trusty/init.qemu_trusty.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.qemu_trusty.rc \
+    device/generic/trusty/init.qemu_trusty_base.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.qemu_trusty.rc \
     device/generic/trusty/ueventd.qemu_trusty.rc:$(TARGET_COPY_OUT_VENDOR)/etc/ueventd.rc \
     system/core/libprocessgroup/profiles/task_profiles.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json \
 
@@ -202,9 +202,6 @@ endif
 $(call soong_config_set_bool, trusty_system_vm, enabled, true)
 $(call soong_config_set, trusty_system_vm, buildtype, $(TARGET_BUILD_VARIANT))
 
-# TODO(b/487994455): remove `decouple_init_rc_from_keymint_hal` flag
-# once the AL config can be decoupled from trusty security VM config.
-$(call soong_config_set_bool, trusty_system_vm, decouple_init_rc_from_keymint_hal, true)
 $(call soong_config_set_bool, trusty_tee, enabled, true)
 
 # keymint_reprovisioning_via_hal shall only be enabled on test devices
