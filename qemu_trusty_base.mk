@@ -28,6 +28,26 @@ PRODUCT_SOONG_NAMESPACES += \
 	device/generic/trusty \
 
 # select minimal set of services from build/make/target/product/base_system.mk
+
+# Bionic
+ifeq ($(RELEASE_DEPRECATE_RUNTIME_APEX),true)
+PRODUCT_PACKAGES += \
+    libc \
+    libdl \
+    libdl_android \
+    libm \
+    linkerconfig \
+    crash_dump
+else
+PRODUCT_PACKAGES += \
+    com.android.runtime \
+    libc.bootstrap \
+    libdl.bootstrap \
+    libdl_android.bootstrap \
+    libm.bootstrap
+endif # RELEASE_DEPRECATE_RUNTIME_APEX
+
+# Additional packages
 PRODUCT_PACKAGES += \
     aconfigd-system \
     adbd_system_api \
@@ -49,7 +69,6 @@ PRODUCT_PACKAGES += \
     com.android.art \
     com.android.i18n \
     com.android.os.statsd \
-    com.android.runtime \
     com.android.sdkext \
     com.android.tethering \
     dhcpclient \
@@ -62,10 +81,6 @@ PRODUCT_PACKAGES += \
     keymaster_soft_wrapped_attestation_keys.xml \
     keystore2 \
     libandroid_servers \
-    libc.bootstrap \
-    libdl.bootstrap \
-    libdl_android.bootstrap \
-    libm.bootstrap \
     linker \
     linker64 \
     logcat \
