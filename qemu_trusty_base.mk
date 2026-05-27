@@ -163,6 +163,7 @@ PRODUCT_HOST_PACKAGES += \
     sload_f2fs \
     toybox \
     trusty_metrics_atoms_protoc_plugin \
+    memshare_vms_tokens.bin \
 
 PRODUCT_PACKAGES += init.usb.rc init.usb.configfs.rc init.boot_status.rc
 

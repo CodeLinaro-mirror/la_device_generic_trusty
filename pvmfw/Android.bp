@@ -16,7 +16,7 @@ cc_genrule {
                 ":test_ref_dt",
                 // For dtbo and debug policy
                 ":empty_file",
-                ":test_memshare_rmem_bin",
+                ":test_memshare_rmem_gen{rmem.bin}",
             ],
             enabled: true,
         },
