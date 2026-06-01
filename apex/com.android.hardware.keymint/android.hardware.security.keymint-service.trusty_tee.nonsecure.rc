@@ -2,14 +2,9 @@
 service vendor.keymint-service.trusty_tee.nonsecure \
   /apex/com.android.hardware.keymint/bin/hw/android.hardware.security.keymint-service.trusty_tee.nonsecure \
     --dev ${ro.hardware.trusty_ipc_dev.keymint:-/dev/trusty-ipc-dev0}
-    disabled
     class early_hal
     user nobody
     group drmrpc
     # The keymint service is not allowed to restart.
     # If it crashes, a device restart is required.
     oneshot
-
-# rust implementation - nonsecure flavor for qemu (provisioned via host)
-on post-fs
-    enable vendor.keymint-service.trusty_tee.nonsecure
