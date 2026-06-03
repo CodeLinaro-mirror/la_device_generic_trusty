@@ -1,0 +1,5 @@
+{
+    "name": "com.google.trusty.memshare_vm",
+    "version": 1,
+    "bootstrap": true
+}
