@@ -31,12 +31,18 @@ apex_defaults {
     ],
 }
 
+prebuilt_etc {
+    name: "android.hardware.security.keymint-service.trusty_tee.cpp.rc",
+    src: "android.hardware.security.keymint-service.trusty_tee.cpp.rc",
+    installable: false,
+}
+
 apex {
     name: "com.android.hardware.keymint.trusty_tee.cpp",
     defaults: ["com.android.hardware.keymint.trusty.apex_defaults"],
-    init_rc: ["android.hardware.security.keymint-service.trusty_tee.cpp.rc"],
     binaries: ["android.hardware.security.keymint-service.trusty_tee.cpp"],
     prebuilts: [
+        "android.hardware.security.keymint-service.trusty_tee.cpp.rc",
         // vintf fragments
         "android.hardware.security.keymint-service.trusty.xml",
     ],
