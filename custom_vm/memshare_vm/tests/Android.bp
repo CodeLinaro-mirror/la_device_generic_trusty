@@ -1,0 +1,32 @@
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+    default_team: "trendy_team_trusty",
+}
+
+cc_test {
+    name: "VtsMemshareTests",
+    vendor: true,
+    require_root: true,
+    test_config_template: "AndroidMemshareTest.xml",
+    defaults: [
+        "memshare_app.vendor.defaults",
+    ],
+    test_suites: [
+        "general-tests",
+        "vts",
+    ],
+    srcs: [
+        "memshare_test.cpp",
+    ],
+    shared_libs: [
+        "libbase",
+        "liblog",
+        "libbinder_ndk",
+        "android.trusty.cmdprocessor-ndk",
+        "android.trusty.membuf-ndk",
+    ],
+    static_libs: [
+        "libgmock",
+        "libgtest",
+    ],
+}
