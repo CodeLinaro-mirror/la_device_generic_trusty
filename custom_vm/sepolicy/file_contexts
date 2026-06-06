@@ -1,0 +1,3 @@
+/vendor/bin/memshare_trusty_vm_launcher_vendor                          u:object_r:app_test_memshare_vendor_exec:s0
+/dev/pkvm_dma_buf_heap u:object_r:pkvm_dma_buf_heap_device:s0
+/vendor/bin/hw/android\.hardware\.virtualization\.capabilities\.capabilities_service-memshare_vm u:object_r:hal_vm_capabilities_memshare_vm_exec:s0

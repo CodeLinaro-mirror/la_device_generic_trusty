@@ -1,0 +1,4 @@
+type app_test_memshare, domain, coredomain;
+type app_test_memshare_exec, exec_type, system_file_type, file_type;
+
+binder_use(app_test_memshare)

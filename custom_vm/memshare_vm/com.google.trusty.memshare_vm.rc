@@ -1,0 +1,3 @@
+on early-fs
+    # Enable Trusty Memshare VM
+    setprop vendor.trusty.memshare_vm.enabled 1

@@ -1,0 +1,6 @@
+service vendor.vm_capabilities_service /vendor/bin/hw/android.hardware.virtualization.capabilities.capabilities_service-memshare_vm
+  # AVF currently only supports a single `default` instance of this HAL so we cannot provide a `memshare_vm` instance
+  interface aidl android.hardware.virtualization.capabilities.IVmCapabilitiesService/default
+  class hal
+  user system
+  group system

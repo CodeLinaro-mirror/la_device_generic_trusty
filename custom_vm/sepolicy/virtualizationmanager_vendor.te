@@ -1,0 +1,1 @@
+allow virtualizationmanager_vendor hal_vm_capabilities_service:service_manager find;

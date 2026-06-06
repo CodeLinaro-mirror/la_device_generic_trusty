@@ -1,0 +1,11 @@
+type hal_vm_capabilities_memshare_vm, domain;
+type hal_vm_capabilities_memshare_vm_exec, exec_type, vendor_file_type, file_type;
+
+init_daemon_domain(hal_vm_capabilities_memshare_vm)
+hal_server_domain(hal_vm_capabilities_memshare_vm, hal_vm_capabilities)
+binder_use(hal_vm_capabilities_memshare_vm)
+
+allow hal_vm_capabilities_memshare_vm pkvm_dma_buf_heap_device:chr_file rw_file_perms;
+allow hal_vm_capabilities_memshare_vm crosvm_vendor:fd use;
+
+allowxperm hal_vm_capabilities_memshare_vm pkvm_dma_buf_heap_device:chr_file ioctl { PKVM_VENDOR_IOCTL_ENABLE_SMC };

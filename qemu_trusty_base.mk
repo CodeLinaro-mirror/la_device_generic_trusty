@@ -28,6 +28,26 @@ PRODUCT_SOONG_NAMESPACES += \
 	device/generic/trusty \
 
 # select minimal set of services from build/make/target/product/base_system.mk
+
+# Bionic
+ifeq ($(RELEASE_DEPRECATE_RUNTIME_APEX),true)
+PRODUCT_PACKAGES += \
+    libc \
+    libdl \
+    libdl_android \
+    libm \
+    linkerconfig \
+    crash_dump
+else
+PRODUCT_PACKAGES += \
+    com.android.runtime \
+    libc.bootstrap \
+    libdl.bootstrap \
+    libdl_android.bootstrap \
+    libm.bootstrap
+endif # RELEASE_DEPRECATE_RUNTIME_APEX
+
+# Additional packages
 PRODUCT_PACKAGES += \
     aconfigd-system \
     adbd_system_api \
@@ -35,6 +55,8 @@ PRODUCT_PACKAGES += \
     com.android.adbd \
     com.android.virt \
     adbd_system_api \
+    android.hardware.boot-service.mock-trusty \
+    android.hardware.boot-service.mock-trusty-cmd \
     android.hardware.confirmationui@1.0-service.trusty \
     android.hardware.trusty.hwcryptohal-service \
     android.hidl.allocator@1.0-service \
@@ -42,12 +64,13 @@ PRODUCT_PACKAGES += \
     apexd \
     atrace \
     awk \
+    casefolding_remover \
     cgroups.json \
     com.android.art \
     com.android.i18n \
     com.android.os.statsd \
-    com.android.runtime \
     com.android.sdkext \
+    com.android.tethering \
     dhcpclient \
     etc_hosts \
     gatekeeperd \
@@ -58,10 +81,6 @@ PRODUCT_PACKAGES += \
     keymaster_soft_wrapped_attestation_keys.xml \
     keystore2 \
     libandroid_servers \
-    libc.bootstrap \
-    libdl.bootstrap \
-    libdl_android.bootstrap \
-    libm.bootstrap \
     linker \
     linker64 \
     logcat \
@@ -81,6 +100,7 @@ PRODUCT_PACKAGES += \
     strace \
     system-build.prop \
     toolbox \
+    toolbox_ramdisk \
     toybox \
     traced \
     traced_probes \
@@ -97,6 +117,7 @@ PRODUCT_PACKAGES += \
     vendor_manifest.xml \
     android.hardware.security.see.storage-service.trusty.xml \
     android.hardware.security.see.authmgr.xml \
+    android.hardware.security.see.devicestate-service.trusty.xml \
 
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 TARGET_COPY_OUT_SYSTEM_EXT := system/system_ext
@@ -142,6 +163,7 @@ PRODUCT_HOST_PACKAGES += \
     sload_f2fs \
     toybox \
     trusty_metrics_atoms_protoc_plugin \
+    memshare_vms_tokens.bin \
 
 PRODUCT_PACKAGES += init.usb.rc init.usb.configfs.rc init.boot_status.rc
 
@@ -151,9 +173,7 @@ PRODUCT_AVF_MICRODROID_GUEST_GKI_VERSION := android16_612
 MICRODROID_VENDOR_IMAGE_MODULE := microdroid_vendor_trusty
 
 PRODUCT_COPY_FILES += \
-    device/generic/trusty/fstab.trusty:$(TARGET_COPY_OUT_RAMDISK)/fstab.qemu_trusty \
-    device/generic/trusty/fstab.trusty:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.qemu_trusty \
-    device/generic/trusty/init.qemu_trusty.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.qemu_trusty.rc \
+    device/generic/trusty/init.qemu_trusty_base.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.qemu_trusty_base.rc \
     device/generic/trusty/ueventd.qemu_trusty.rc:$(TARGET_COPY_OUT_VENDOR)/etc/ueventd.rc \
     system/core/libprocessgroup/profiles/task_profiles.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json \
 
@@ -183,24 +203,44 @@ PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
 
 endif
 
+TRUSTY_SYSTEM_VM_INCLUDE_MEMSHARE_EXAMPLE ?= true
+
 KEYMINT_HAL_VENDOR_APEX_SELECT ?= true
 TRUSTY_KEYMINT_IMPL ?= rust
-# TODO(b/390206831): remove placeholder_trusted_hal when VM2TZ is supported
-TRUSTY_SYSTEM_VM ?= enabled_with_placeholder_trusted_hal
+TRUSTY_SYSTEM_VM ?= enabled
+GATEKEEPER_HAL_VENDOR_APEX_SELECT ?= true
 ifeq ($(TRUSTY_SYSTEM_VM), enabled_with_placeholder_trusted_hal)
     $(call soong_config_set_bool, trusty_system_vm, placeholder_trusted_hal, true)
 endif
+
 $(call soong_config_set_bool, trusty_system_vm, enabled, true)
+$(call soong_config_set_bool, trusty_system_vm, keymint_with_trusted_hal, true)
 $(call soong_config_set, trusty_system_vm, buildtype, $(TARGET_BUILD_VARIANT))
+
 $(call soong_config_set_bool, trusty_tee, enabled, true)
+
+# keymint_reprovisioning_via_hal shall only be enabled on test devices
+# as it forces reprovisioning from android properties
+# the keymint hal only enables this option on userdebug and eng builds
+$(call soong_config_set_bool, trusty_system_vm, keymint_reprovisioning_via_hal, true)
 
 $(call inherit-product, packages/modules/Virtualization/guest/trusty/security_vm/security_vm.mk)
 
+$(call inherit-product, device/generic/trusty/apex/com.android.hardware.gatekeeper/trusty-apex.mk)
 $(call inherit-product, device/generic/trusty/apex/com.android.hardware.keymint/trusty-apex.mk)
+$(call inherit-product, device/generic/trusty/apex/com.android.hardware.security.see.hwcrypto/trusty-hwcryptohal-apex.mk)
 $(call inherit-product, system/core/trusty/trusty-base.mk)
 $(call inherit-product, system/core/trusty/trusty-storage.mk)
 $(call inherit-product, system/core/trusty/trusty-test.mk)
 $(call inherit-product-if-exists, trusty/vendor/google/proprietary/device/device.mk)
+
+
+# Trusty vendor VMs
+$(call soong_config_set_bool, trusty_vendor_vm, enabled, true)
+$(call soong_config_set, trusty_vendor_vm, buildtype, $(TARGET_BUILD_VARIANT))
+ifeq ($(TRUSTY_SYSTEM_VM_INCLUDE_MEMSHARE_EXAMPLE),true)
+    $(call inherit-product, device/generic/trusty/custom_vm/memshare_vm/memshare_vm_vendor.mk)
+endif
 
 # Test Utilities
 PRODUCT_PACKAGES += \
@@ -218,5 +258,11 @@ PRODUCT_PACKAGES += \
     VtsHalRemotelyProvisionedComponentTargetTest \
 
 PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
+    hypervisor.memory_share.supported=1 \
     ro.adb.secure=0 \
     ro.boot.vendor.apex.com.android.hardware.keymint=com.android.hardware.keymint.trusty_tee \
+    ro.boot.vendor.apex.com.android.hardware.security.see.hwcrypto=com.android.hardware.security.see.hwcrypto.trusty_tee.without_shared_secret \
+    ro.boot.vendor.apex.com.android.hardware.gatekeeper=com.android.hardware.gatekeeper.trusty_tee \
+
+PRODUCT_COPY_FILES += \
+    system/core/rootdir/ramdisk_node_list:$(TARGET_COPY_OUT_RAMDISK)/ramdisk_node_list

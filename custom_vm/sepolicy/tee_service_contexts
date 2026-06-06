@@ -1,0 +1,2 @@
+# Map the custom memshare TEE service name to its SELinux type
+vendor.memshare_tee_service u:object_r:vendor_memshare_tee_service:s0

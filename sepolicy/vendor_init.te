@@ -2,3 +2,7 @@
 # to process init.rc actions
 set_prop(vendor_init, vendor_persist_prop)
 allow vendor_init rpmb_virt_device:chr_file { open getattr };
+set_prop(vendor_init, vendor_hwcryptohal_prop)
+
+# Allow vendor_init to set memshare VM enabled property
+set_prop(vendor_init, vendor_trusty_memshare_prop)
