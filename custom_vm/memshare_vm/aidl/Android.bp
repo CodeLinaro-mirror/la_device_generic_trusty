@@ -75,3 +75,33 @@ cc_defaults {
         "//vendor:__subpackages__", // for vendor use
     ],
 }
+
+aidl_interface {
+    name: "android.hardware.security.see.hwcrypto.ext",
+    unstable: true,
+    host_supported: true,
+    local_include_dir: "android/trusty/hwcrypto",
+    srcs: [
+        "android/trusty/hwcrypto/android/hardware/security/see/hwcrypto/ext/IMemShareContext.aidl",
+    ],
+    imports: [
+        "android.hardware.security.see.hwcrypto-V1",
+    ],
+    backend: {
+        java: {
+            enabled: false,
+        },
+        cpp: {
+            enabled: true,
+        },
+        rust: {
+            enabled: true,
+        },
+        ndk: {
+            enabled: true,
+        },
+    },
+    frozen: false,
+    system_ext_specific: true,
+    vendor_available: true,
+}
