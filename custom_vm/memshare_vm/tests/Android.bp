@@ -30,3 +30,26 @@ cc_test {
         "libgtest",
     ],
 }
+
+cc_test {
+    name: "VtsAidlHwCryptoMemshareTests",
+    srcs: ["hwcrypto_memshare_test.cpp"],
+    test_config: "AndroidHwCryptoMemshareTest.xml",
+    require_root: true,
+    vendor: true,
+    shared_libs: [
+        "libbase",
+        "libbinder_ndk",
+        "liblog",
+    ],
+    static_libs: [
+        "libgtest",
+        "android.hardware.security.see.hwcrypto-V1-ndk",
+        "//device/generic/trusty/custom_vm:android.trusty.membuf-ndk",
+        "android.hardware.security.see.hwcrypto.ext-ndk",
+    ],
+    test_suites: [
+        "general-tests",
+        "vts",
+    ],
+}
