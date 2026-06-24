@@ -87,7 +87,6 @@ PRODUCT_PACKAGES += \
     logd \
     logwrapper \
     mediaserver \
-    mdnsd \
     microdroid_vendor_trusty \
     odsign \
     perfetto \
