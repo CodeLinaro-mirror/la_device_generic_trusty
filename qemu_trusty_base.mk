@@ -144,10 +144,9 @@ PRODUCT_PACKAGES += \
 # Skip VINTF checks for kernel configs
 PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
 
-# Ensure boringssl NIAP check won't reboot us
+# Ensure boringssl NIAP check won't reboot us (Conscrypt APEX is still needed)
 PRODUCT_PACKAGES += \
     com.android.conscrypt \
-    boringssl_self_test \
 
 # SELinux packages are added as dependencies of the selinux_policy
 # phony package.
