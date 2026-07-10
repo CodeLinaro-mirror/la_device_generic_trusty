@@ -54,7 +54,7 @@ PRODUCT_COPY_FILES += $(TARGET_KERNEL_PATH):kernel
 
 # Distribute kernel image. Normally the kernel would be in boot.img,
 # but because we do not use a boot.img we need to dist the kernel image itself.
-ifneq ($(filter $(TARGET_PRODUCT), qemu_trusty_arm64),)
+ifneq ($(filter $(TARGET_PRODUCT), qemu_trusty_arm64 qemu_trusty_extended_arm64),)
 $(call dist-for-goals, dist_files, $(PRODUCT_OUT)/kernel)
 endif
 
