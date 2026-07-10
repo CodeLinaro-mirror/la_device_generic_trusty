@@ -29,6 +29,7 @@ PRODUCT_MODEL := qemu-trusty-extended-arm64
 PRODUCT_COPY_FILES += \
     device/generic/trusty/fstab.trusty:$(TARGET_COPY_OUT_RAMDISK)/fstab.qemu_trusty_extended \
     device/generic/trusty/fstab.trusty:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.qemu_trusty_extended \
+    device/generic/trusty/trusty_extended/init.adb-setup.qemu.sh:$(TARGET_COPY_OUT_SYSTEM_EXT)/bin/init.adb-setup.qemu.sh \
     device/generic/trusty/trusty_extended/init.qemu_trusty_extended.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.qemu_trusty_extended.rc \
 
 # From device/generic/goldfish/product/slim_handheld.mk
