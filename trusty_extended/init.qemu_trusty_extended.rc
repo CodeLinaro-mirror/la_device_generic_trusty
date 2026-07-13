@@ -2,3 +2,12 @@ import vendor/etc/init/hw/init.qemu_trusty_base.rc
 
 on fs
     mount_all /vendor/etc/fstab.qemu_trusty_extended
+
+service qemu-adb-setup /system_ext/bin/init.adb-setup.qemu.sh
+    user root
+    group shell
+    oneshot
+    disabled
+
+on property:sys.boot_completed=1
+    start qemu-adb-setup
