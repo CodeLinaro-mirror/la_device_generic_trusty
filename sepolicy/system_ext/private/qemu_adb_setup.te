@@ -1,0 +1,28 @@
+type qemu_adb_setup, coredomain, domain;
+type qemu_adb_setup_exec, exec_type, system_file_type, file_type;
+
+init_daemon_domain(qemu_adb_setup)
+
+# Allow executing '/system/bin/sh'
+allow qemu_adb_setup shell_exec:file rx_file_perms;
+
+# Allow executing system binaries (specifically the 'ip' command)
+allow qemu_adb_setup system_file:file execute_no_trans;
+
+# ---------------------------------------------
+# Networking Permissions (Required for 'ip')
+# ---------------------------------------------
+
+# Allow the base netlink message permission for the routing socket
+allow qemu_adb_setup self:netlink_route_socket nlmsg;
+
+# Allow CAP_NET_ADMIN to modify routing tables
+allow qemu_adb_setup self:capability net_admin;
+
+# Allow creation and usage of netlink route sockets
+allow qemu_adb_setup self:netlink_route_socket create_socket_perms_no_ioctl;
+allow qemu_adb_setup self:netlink_route_socket { nlmsg_write nlmsg_read nlmsg_readpriv };
+
+# Allow accessing network config files
+allow qemu_adb_setup net_data_file:dir search;
+allow qemu_adb_setup net_data_file:file r_file_perms;
