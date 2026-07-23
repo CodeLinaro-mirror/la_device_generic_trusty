@@ -88,6 +88,8 @@ PRODUCT_PACKAGES += \
     logwrapper \
     mediaserver \
     microdroid_vendor_trusty \
+    modprobe \
+    modprobe_ramdisk \
     odsign \
     perfetto \
     perfetto-extras \
