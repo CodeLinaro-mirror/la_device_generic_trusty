@@ -272,5 +272,3 @@ PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
 PRODUCT_COPY_FILES += \
     system/core/rootdir/ramdisk_node_list:$(TARGET_COPY_OUT_RAMDISK)/ramdisk_node_list
 
-# Disable dexpreopt since this target does not run Java framework/apps
-WITH_DEXPREOPT := false
