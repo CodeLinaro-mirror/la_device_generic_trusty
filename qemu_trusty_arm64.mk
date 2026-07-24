@@ -15,6 +15,9 @@
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
 $(call inherit-product, $(LOCAL_PATH)/qemu_trusty_base.mk)
 
+# Disable dexpreopt since this target does not run Java framework/apps
+WITH_DEXPREOPT := false
+
 # AVF
 $(call inherit-product, packages/modules/Virtualization/apex/product_packages.mk)
 
