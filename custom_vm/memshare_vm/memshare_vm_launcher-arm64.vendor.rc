@@ -6,6 +6,7 @@ service trusty_vendor_memshare_vm_launcher /vendor/bin/memshare_trusty_vm_launch
 --vm-instance-id /vendor/etc/vm/trusty_vm/memshare_vm_instance_id \
 --memory-size-mib 32 \
 --tee-services vendor.memshare_tee_service \
+--profile-name TrustyMemshareVM \
 --protected
     disabled
     user root

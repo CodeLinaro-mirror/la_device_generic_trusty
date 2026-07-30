@@ -28,6 +28,7 @@ TRUSTY_MEMSHARE_VM_PRODUCT_PACKAGES ?= \
 	memshare_app.vendor \
 	android.hardware.virtualization.capabilities.capabilities_service-memshare_vm \
 	com.google.trusty.memshare_vm \
+	vendor_trusty_vm_profiles.json \
 
 PRODUCT_PACKAGES += $(TRUSTY_MEMSHARE_VM_PRODUCT_PACKAGES)
 
