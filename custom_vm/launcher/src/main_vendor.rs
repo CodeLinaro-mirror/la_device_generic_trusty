@@ -13,6 +13,7 @@
 // limitations under the License.
 //! vendor_trusty_vm_launcher
 //use rustutils::android::system_properties;
+use android_logger::Config;
 use anyhow::{bail, ensure, Context, Result};
 use avf_bindgen::{
     AVirtualMachine, AVirtualMachineMemoryMappingAttributes,
@@ -26,7 +27,6 @@ use avf_bindgen::{
 };
 use binder::{self, ParcelFileDescriptor, ProcessState};
 use clap::Parser;
-use env_logger::Builder;
 use hypervisor_props::is_protected_vm_supported;
 use log::{info, warn, LevelFilter};
 use memshare_launcher::{self, MemShareError, MemShareVm};
@@ -35,7 +35,7 @@ use nix::unistd::Pid;
 use serde::Deserialize;
 use std::ffi::CString;
 use std::fs::File;
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::{BufRead, BufReader, Read};
 use std::os::fd::{AsRawFd, IntoRawFd};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -127,23 +127,10 @@ pub struct Args {
 
 fn main() -> Result<()> {
     let args = Args::parse();
-    const BINARY_NAME: &str = "vendor_trusty_vm_launcher";
-    let vm_name = args.name.to_owned();
-    Builder::new()
-        // Set the default log level if not configured via RUST_LOG
-        .filter_level(LevelFilter::Info)
-        .format(move |buf, record| {
-            writeln!(
-                buf,
-                // Format: "[LEVEL] binary_name:vm_name: log_message"
-                "[{}] {}:{}: {}",
-                record.level(),
-                BINARY_NAME,
-                vm_name,
-                record.args()
-            )
-        })
-        .init();
+    let vm_name = args.name.as_str();
+    android_logger::init_once(
+        Config::default().with_tag(vm_name).with_max_level(LevelFilter::Info),
+    );
     info!("memshare vendor launcher started");
 
     if !args.cpus.is_empty() {
