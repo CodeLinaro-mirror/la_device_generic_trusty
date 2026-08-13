@@ -30,8 +30,6 @@ use env_logger::Builder;
 use hypervisor_props::is_protected_vm_supported;
 use log::{info, warn, LevelFilter};
 use memshare_launcher::{self, MemShareError, MemShareVm};
-use nix::sched::{sched_setaffinity, CpuSet};
-use nix::unistd::Pid;
 use serde::Deserialize;
 use std::ffi::CString;
 use std::fs::File;
@@ -120,9 +118,6 @@ pub struct Args {
     /// TEE services that the VM can access.
     #[arg(long, value_name = "TEE_SERVICE")]
     tee_services: Vec<String>,
-    /// CPU affinity for the launcher process.
-    #[arg(long, value_name = "CPU_ID", value_delimiter = ',')]
-    cpus: Vec<usize>,
 }
 
 fn main() -> Result<()> {
@@ -145,15 +140,6 @@ fn main() -> Result<()> {
         })
         .init();
     info!("memshare vendor launcher started");
-
-    if !args.cpus.is_empty() {
-        let mut cpuset = CpuSet::new();
-        args.cpus.iter().try_for_each(|cpu| {
-            cpuset.set(*cpu).with_context(|| format!("Failed to set CPU {cpu} in CpuSet"))
-        })?;
-        sched_setaffinity(Pid::from_raw(0), &cpuset).context("Failed to set CPU affinity")?;
-        info!("Set CPU affinity to: {:?}", args.cpus);
-    }
 
     let protected_vm = if is_protected_vm_supported().unwrap_or(false) {
         args.protected
