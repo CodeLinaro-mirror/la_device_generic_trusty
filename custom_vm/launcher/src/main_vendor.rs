@@ -35,7 +35,7 @@ use nix::unistd::Pid;
 use serde::Deserialize;
 use std::ffi::CString;
 use std::fs::File;
-use std::io::{BufRead, BufReader, Read};
+use std::io::Read;
 use std::os::fd::{AsRawFd, IntoRawFd};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -159,8 +159,7 @@ fn main() -> Result<()> {
         instance_id[0..4].copy_from_slice(&[0xFF, 0xFF, 0xFF, 0xFF]);
         instance_id
     };
-    let console_out = create_log_writer(&args.name)?;
-    let log_out = console_out.try_clone().context("Failed to clone console_out fd for log_out")?;
+
     // SAFETY: AVirtualMachineRawConfig_create() isn't unsafe but rust_bindgen forces it to be seen
     // as unsafe
     let config = unsafe { AVirtualMachineRawConfig_create() };
@@ -204,11 +203,11 @@ fn main() -> Result<()> {
         // SAFETY: &mut vm is a valid pointer to *AVirtualMachine
         unsafe {
             AVirtualMachine_createRaw(
-                service,
-                config,
-                console_out.as_raw_fd(), // console_out
-                -1,                      // console_in
-                log_out.as_raw_fd(),     // log
+                service, config,
+                // VM log forwarding is managed directly by virtmgr when passing -1 as fd
+                -1, // console_out
+                -1, // console_in
+                -1, // log
                 &mut vm,
             )
         } == 0,
@@ -310,27 +309,4 @@ fn parse_rpc_service_configs(path: &Path) -> Result<Vec<RpcServiceConfig>> {
     let file =
         File::open(path).with_context(|| format!("open RPC services config at '{path:?}'"))?;
     serde_json::from_reader(file).with_context(|| format!("parse JSON from '{path:?}'"))
-}
-
-/// Creates a pipe and spawns a thread to forward the VM's output to stdout.
-fn create_log_writer(prefix: &str) -> Result<File> {
-    let (reader_fd, writer_fd) = nix::unistd::pipe2(nix::fcntl::OFlag::O_CLOEXEC)
-        .context("Failed to create pipe for VM output")?;
-    let reader = File::from(reader_fd);
-    let writer = File::from(writer_fd);
-
-    std::thread::Builder::new()
-        .name(format!("vm-log-{prefix}"))
-        .spawn(move || {
-            let reader = BufReader::new(reader);
-            for line in reader.lines() {
-                let Ok(line) = line else {
-                    break;
-                };
-                // Prefix guest logs to distinguish them from launcher logs
-                info!("vm: {line}");
-            }
-        })
-        .context("Failed to spawn VM logging thread")?;
-    Ok(writer)
 }
