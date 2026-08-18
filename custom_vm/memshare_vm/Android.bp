@@ -200,3 +200,11 @@ apex {
     vendor: true,
     updatable: false,
 }
+
+prebuilt_etc {
+    name: "vendor_trusty_vm_profiles.json",
+    src: "vm_profiles.json",
+    filename: "vm_profiles.json",
+    vendor: true,
+    sub_dir: "avf",
+}

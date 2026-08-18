@@ -20,10 +20,10 @@ use avf_bindgen::{
     AVirtualMachineRawConfig_addTeeService, AVirtualMachineRawConfig_create,
     AVirtualMachineRawConfig_setInstanceId, AVirtualMachineRawConfig_setKernel,
     AVirtualMachineRawConfig_setMemoryMiB, AVirtualMachineRawConfig_setName,
-    AVirtualMachineRawConfig_setProtectedVm, AVirtualMachine_addAccessor,
-    AVirtualMachine_addMemoryMapping, AVirtualMachine_createRaw, AVirtualMachine_destroy,
-    AVirtualMachine_removeMemoryMapping, AVirtualMachine_start, AVirtualizationService_create,
-    AVirtualizationService_destroy,
+    AVirtualMachineRawConfig_setProfileName, AVirtualMachineRawConfig_setProtectedVm,
+    AVirtualMachine_addAccessor, AVirtualMachine_addMemoryMapping, AVirtualMachine_createRaw,
+    AVirtualMachine_destroy, AVirtualMachine_removeMemoryMapping, AVirtualMachine_start,
+    AVirtualizationService_create, AVirtualizationService_destroy,
 };
 use binder::{self, ParcelFileDescriptor, ProcessState};
 use clap::Parser;
@@ -118,6 +118,9 @@ pub struct Args {
     /// TEE services that the VM can access.
     #[arg(long, value_name = "TEE_SERVICE")]
     tee_services: Vec<String>,
+    /// Name of the VM profile for CPU scheduling.
+    #[arg(long)]
+    profile_name: Option<String>,
 }
 
 fn main() -> Result<()> {
@@ -161,6 +164,13 @@ fn main() -> Result<()> {
         AVirtualMachineRawConfig_setProtectedVm(config, protected_vm);
         AVirtualMachineRawConfig_setMemoryMiB(config, args.memory_size_mib);
         AVirtualMachineRawConfig_setInstanceId(config, instance_id.as_ptr(), instance_id.len());
+        if let Some(profile_name) = args.profile_name {
+            let profile_name_cstr = CString::new(profile_name)
+                .expect("CString::new failed: profile_name contained internal null byte");
+            // SAFETY: `profile_name_cstr` is valid during the call; `setProfileName` copies it
+            // internally.
+            AVirtualMachineRawConfig_setProfileName(config, profile_name_cstr.as_ptr());
+        }
         for tee_service in args.tee_services {
             if !tee_service.starts_with("vendor") {
                 log::error!("Only vendor TEE services are allowed, skipping: {}", tee_service);
