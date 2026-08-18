@@ -13,7 +13,6 @@ rust_defaults {
         "libavf_bindgen",
         "libbinder_rs",
         "libclap",
-        "libenv_logger",
         "libhypervisor_props",
         "liblog_rust",
         "libscopeguard",
@@ -64,6 +63,9 @@ rust_binary {
     srcs: ["src/main_system.rs"],
     rustlibs: [
         "android.system.virtualizationservice-rust",
+        // TODO(b/535936546): Migrate to libandroid_logger since memshare_vm
+        // is launched after logd starts.
+        "libenv_logger",
         "libvmclient",
         "libnix",
     ],
@@ -77,6 +79,7 @@ rust_binary {
         "memshare_trusty_vm_launcher_defaults",
     ],
     rustlibs: [
+        "libandroid_logger",
         "librustutils",
         "liblibc",
         "libnix",

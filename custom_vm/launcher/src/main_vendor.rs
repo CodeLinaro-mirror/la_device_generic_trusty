@@ -13,27 +13,27 @@
 // limitations under the License.
 //! vendor_trusty_vm_launcher
 //use rustutils::android::system_properties;
+use android_logger::Config;
 use anyhow::{bail, ensure, Context, Result};
 use avf_bindgen::{
     AVirtualMachine, AVirtualMachineMemoryMappingAttributes,
     AVirtualMachineRawConfig_addTeeService, AVirtualMachineRawConfig_create,
     AVirtualMachineRawConfig_setInstanceId, AVirtualMachineRawConfig_setKernel,
     AVirtualMachineRawConfig_setMemoryMiB, AVirtualMachineRawConfig_setName,
-    AVirtualMachineRawConfig_setProtectedVm, AVirtualMachine_addAccessor,
-    AVirtualMachine_addMemoryMapping, AVirtualMachine_createRaw, AVirtualMachine_destroy,
-    AVirtualMachine_removeMemoryMapping, AVirtualMachine_start, AVirtualizationService_create,
-    AVirtualizationService_destroy,
+    AVirtualMachineRawConfig_setProfileName, AVirtualMachineRawConfig_setProtectedVm,
+    AVirtualMachine_addAccessor, AVirtualMachine_addMemoryMapping, AVirtualMachine_createRaw,
+    AVirtualMachine_destroy, AVirtualMachine_removeMemoryMapping, AVirtualMachine_start,
+    AVirtualizationService_create, AVirtualizationService_destroy,
 };
 use binder::{self, ParcelFileDescriptor, ProcessState};
 use clap::Parser;
-use env_logger::Builder;
 use hypervisor_props::is_protected_vm_supported;
 use log::{info, warn, LevelFilter};
 use memshare_launcher::{self, MemShareError, MemShareVm};
 use serde::Deserialize;
 use std::ffi::CString;
 use std::fs::File;
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::{BufRead, BufReader, Read};
 use std::os::fd::{AsRawFd, IntoRawFd};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -118,27 +118,17 @@ pub struct Args {
     /// TEE services that the VM can access.
     #[arg(long, value_name = "TEE_SERVICE")]
     tee_services: Vec<String>,
+    /// Name of the VM profile for CPU scheduling.
+    #[arg(long)]
+    profile_name: Option<String>,
 }
 
 fn main() -> Result<()> {
     let args = Args::parse();
-    const BINARY_NAME: &str = "vendor_trusty_vm_launcher";
-    let vm_name = args.name.to_owned();
-    Builder::new()
-        // Set the default log level if not configured via RUST_LOG
-        .filter_level(LevelFilter::Info)
-        .format(move |buf, record| {
-            writeln!(
-                buf,
-                // Format: "[LEVEL] binary_name:vm_name: log_message"
-                "[{}] {}:{}: {}",
-                record.level(),
-                BINARY_NAME,
-                vm_name,
-                record.args()
-            )
-        })
-        .init();
+    let vm_name = args.name.as_str();
+    android_logger::init_once(
+        Config::default().with_tag(vm_name).with_max_level(LevelFilter::Info),
+    );
     info!("memshare vendor launcher started");
 
     let protected_vm = if is_protected_vm_supported().unwrap_or(false) {
@@ -174,6 +164,13 @@ fn main() -> Result<()> {
         AVirtualMachineRawConfig_setProtectedVm(config, protected_vm);
         AVirtualMachineRawConfig_setMemoryMiB(config, args.memory_size_mib);
         AVirtualMachineRawConfig_setInstanceId(config, instance_id.as_ptr(), instance_id.len());
+        if let Some(profile_name) = args.profile_name {
+            let profile_name_cstr = CString::new(profile_name)
+                .expect("CString::new failed: profile_name contained internal null byte");
+            // SAFETY: `profile_name_cstr` is valid during the call; `setProfileName` copies it
+            // internally.
+            AVirtualMachineRawConfig_setProfileName(config, profile_name_cstr.as_ptr());
+        }
         for tee_service in args.tee_services {
             if !tee_service.starts_with("vendor") {
                 log::error!("Only vendor TEE services are allowed, skipping: {}", tee_service);
